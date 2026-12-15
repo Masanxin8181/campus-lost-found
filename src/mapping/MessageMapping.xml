@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    留言表映射文件（信息详情页的在线沟通）
+-->
+<mapper namespace="com.campus.lostfound.dao.MessageDAO">
+
+    <insert id="insert" parameterType="Message" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO messages (item_id, user_id, content, status)
+        VALUES (#{itemId}, #{userId}, #{content}, 1)
+    </insert>
+
+    <select id="listByItem" parameterType="int" resultType="Message">
+        SELECT m.id, m.item_id, m.user_id, m.content, m.status, m.create_time,
+               u.username, u.real_name, u.role
+        FROM messages m
+                 LEFT JOIN users u ON u.id = m.user_id
+        WHERE m.item_id = #{itemId}
+          AND m.status = 1
+        ORDER BY m.create_time ASC, m.id ASC
+    </select>
+
+    <select id="countByItem" parameterType="int" resultType="int">
+        SELECT COUNT(*) FROM messages WHERE item_id = #{itemId} AND status = 1
+    </select>
+
+    <select id="countByUser" parameterType="int" resultType="int">
+        SELECT COUNT(*) FROM messages WHERE user_id = #{userId} AND status = 1
+    </select>
+
+    <update id="delete" parameterType="int">
+        UPDATE messages SET status = 0 WHERE id = #{id}
+    </update>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM messages WHERE status = 1
+    </select>
+
+    <select id="listRecent" resultType="Message">
+        SELECT m.id, m.item_id, m.user_id, m.content, m.status, m.create_time,
+               u.username, u.real_name, u.role
+        FROM messages m
+                 LEFT JOIN users u ON u.id = m.user_id
+        WHERE m.status = 1
+        ORDER BY m.create_time DESC, m.id DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

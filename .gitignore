@@ -1,0 +1,9 @@
+# Eclipse / 构建产物
+build/
+dist/
+run/
+WebContent/WEB-INF/classes/
+*.class
+# 本地配置（含数据库口令），不要提交
+src/jdbc.properties
+!src/jdbc.properties.example

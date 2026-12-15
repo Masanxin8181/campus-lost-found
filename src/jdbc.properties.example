@@ -1,0 +1,10 @@
+# 复制本文件为 jdbc.properties 后填写真实账号密码；jdbc.properties 已被 .gitignore 忽略
+
+# =====================================================================
+#  数据库连接配置（MyBatis 通过 <properties resource="jdbc.properties"/> 读取）
+#  修改账号密码后无需重新编译 Java 代码，重新部署即可生效
+# =====================================================================
+jdbc.driver=com.mysql.jdbc.Driver
+jdbc.url=jdbc:mysql://localhost:3306/campus_lost_found?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+jdbc.username=lostfound
+jdbc.password=你的数据库密码

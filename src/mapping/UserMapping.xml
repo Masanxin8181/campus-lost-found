@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    用户表映射文件
+    对应教案「3.7.6 创建 MyBatis 的映射文件」
+-->
+<mapper namespace="com.campus.lostfound.dao.UserDAO">
+
+    <sql id="userColumns">
+        id, username, password, real_name, school_no, phone, email, avatar, role, status, create_time
+    </sql>
+
+    <select id="findById" parameterType="int" resultType="User">
+        SELECT
+        <include refid="userColumns"/>
+        FROM users
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByUsername" parameterType="string" resultType="User">
+        SELECT
+        <include refid="userColumns"/>
+        FROM users
+        WHERE username = #{username}
+    </select>
+
+    <insert id="insert" parameterType="User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users (username, password, real_name, school_no, phone, email, role, status)
+        VALUES (#{username}, #{password}, #{realName}, #{schoolNo}, #{phone}, #{email},
+                #{role}, #{status})
+    </insert>
+
+    <update id="update" parameterType="User">
+        UPDATE users
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="schoolNo != null">school_no = #{schoolNo},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE users SET password = #{password} WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE users SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <sql id="listWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (username LIKE CONCAT('%', #{keyword}, '%')
+                OR real_name LIKE CONCAT('%', #{keyword}, '%')
+                OR phone LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="list" resultType="User">
+        SELECT
+        <include refid="userColumns"/>
+        FROM users
+        <include refid="listWhere"/>
+        ORDER BY id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM users
+        <include refid="listWhere"/>
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM users WHERE role = 0
+    </select>
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM users WHERE id = #{id}
+    </delete>
+
+</mapper>

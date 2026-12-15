@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    失物招领信息表映射文件
+    核心是 search / countSearch 两个动态 SQL，对应「分类检索」功能。
+-->
+<mapper namespace="com.campus.lostfound.dao.ItemDAO">
+
+    <!-- 列表、详情统一的查询列，包含发布人、分类等联表字段 -->
+    <sql id="itemColumns">
+        i.id, i.user_id, i.category_id, i.type, i.title, i.content, i.place, i.happen_time,
+        i.contact_name, i.contact_phone, i.image, i.status, i.audit_remark, i.view_count,
+        i.create_time, i.update_time,
+        u.username, u.real_name,
+        c.name AS category_name, c.icon AS category_icon,
+        (SELECT COUNT(*) FROM messages m WHERE m.item_id = i.id AND m.status = 1) AS message_count
+    </sql>
+
+    <!-- 检索条件，search 与 countSearch 共用 -->
+    <sql id="searchWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (i.title LIKE CONCAT('%', #{keyword}, '%')
+                OR i.content LIKE CONCAT('%', #{keyword}, '%')
+                OR i.place LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="categoryId != null">
+                AND i.category_id = #{categoryId}
+            </if>
+            <if test="type != null">
+                AND i.type = #{type}
+            </if>
+            <if test="status != null">
+                AND i.status = #{status}
+            </if>
+            <if test="statuses != null and statuses.size() > 0">
+                AND i.status IN
+                <foreach collection="statuses" item="st" open="(" separator="," close=")">
+                    #{st}
+                </foreach>
+            </if>
+            <if test="userId != null">
+                AND i.user_id = #{userId}
+            </if>
+        </where>
+    </sql>
+
+    <select id="search" parameterType="ItemQuery" resultType="Item">
+        SELECT
+        <include refid="itemColumns"/>
+        FROM items i
+        LEFT JOIN users u ON u.id = i.user_id
+        LEFT JOIN categories c ON c.id = i.category_id
+        <include refid="searchWhere"/>
+        <choose>
+            <when test="sort == 'hot'">
+                ORDER BY i.view_count DESC, i.id DESC
+            </when>
+            <when test="sort == 'found'">
+                ORDER BY i.status DESC, i.create_time DESC
+            </when>
+            <otherwise>
+                ORDER BY i.create_time DESC, i.id DESC
+            </otherwise>
+        </choose>
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countSearch" parameterType="ItemQuery" resultType="int">
+        SELECT COUNT(*)
+        FROM items i
+        <include refid="searchWhere"/>
+    </select>
+
+    <select id="findById" parameterType="int" resultType="Item">
+        SELECT
+        <include refid="itemColumns"/>
+        FROM items i
+        LEFT JOIN users u ON u.id = i.user_id
+        LEFT JOIN categories c ON c.id = i.category_id
+        WHERE i.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="Item" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO items (user_id, category_id, type, title, content, place, happen_time,
+                           contact_name, contact_phone, image, status, view_count)
+        VALUES (#{userId}, #{categoryId}, #{type}, #{title}, #{content}, #{place}, #{happenTime},
+                #{contactName}, #{contactPhone}, #{image}, #{status}, 0)
+    </insert>
+
+    <update id="update" parameterType="Item">
+        UPDATE items
+        SET category_id   = #{categoryId},
+            type          = #{type},
+            title         = #{title},
+            content       = #{content},
+            place         = #{place},
+            happen_time   = #{happenTime},
+            contact_name  = #{contactName},
+            contact_phone = #{contactPhone}
+        <if test="image != null">
+            , image = #{image}
+        </if>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE items
+        SET status = #{status}
+        <if test="auditRemark != null">
+            , audit_remark = #{auditRemark}
+        </if>
+        WHERE id = #{id}
+    </update>
+
+    <update id="incrementView" parameterType="int">
+        UPDATE items SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM items WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM items
+    </select>
+
+    <select id="countByStatus" parameterType="int" resultType="int">
+        SELECT COUNT(*) FROM items WHERE status = #{status}
+    </select>
+
+    <select id="countByType" parameterType="int" resultType="int">
+        SELECT COUNT(*) FROM items WHERE type = #{type} AND status IN (1, 3)
+    </select>
+
+    <select id="countByUser" parameterType="int" resultType="int">
+        SELECT COUNT(*) FROM items WHERE user_id = #{userId} AND status &lt;&gt; 4
+    </select>
+
+    <select id="countByUserStatus" resultType="int">
+        SELECT COUNT(*) FROM items WHERE user_id = #{userId} AND status = #{status}
+    </select>
+
+    <select id="listPending" resultType="Item">
+        SELECT
+        <include refid="itemColumns"/>
+        FROM items i
+        LEFT JOIN users u ON u.id = i.user_id
+        LEFT JOIN categories c ON c.id = i.category_id
+        WHERE i.status = 0
+        ORDER BY i.create_time ASC
+        LIMIT #{limit}
+    </select>
+
+    <update id="batchUpdateStatus">
+        UPDATE items
+        SET status = #{status}
+        WHERE id IN
+        <foreach collection="ids" item="itemId" open="(" separator="," close=")">
+            #{itemId}
+        </foreach>
+    </update>
+
+</mapper>

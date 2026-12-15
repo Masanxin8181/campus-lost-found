@@ -8,7 +8,7 @@
 - 前台：注册登录、发布失物 / 招领、分类检索、详情浏览、在线留言、标记已找回、发布记录管理
 - 后台：信息审核、信息管理、用户管理、分类管理、数据导出（Excel / XML）
 
-<img src="H:\java web\campus-lost-found\docs\screenshots\首页.jpeg" alt="登录" style="zoom:80%;" />
+<img src="docs/screenshots/首页.jpeg" alt="首页截图" width="80%" />
 
 ## 一、快速开始
 
@@ -20,7 +20,7 @@
 | Tomcat | 9.x（Servlet 4.0） | 9.0.123 |
 | MySQL | 5.7 / 8.0 | 8.0.46 |
 
-项目已在本机 `F:\java web\campus-lost-found` 建好并跑通，下面的步骤可复现整套环境。
+项目已在本机 `<项目根目录>` 建好并跑通，下面的步骤可复现整套环境。
 
 ### 1. 初始化数据库
 
@@ -83,8 +83,8 @@ powershell -ExecutionPolicy Bypass -File scripts\stop.ps1     # 停止
 
 工程已经按 Eclipse **动态 Web 项目（Dynamic Web Project）** 的标准布局组织好，`.project`、`.classpath`、`.settings` 全部就位，导入即识别，不需要再手工转换：
 
-1. `File > Import > General > Existing Projects into Workspace`，选择 `F:\java web\campus-lost-found`，**不要**勾选 Copy（原地导入）。
-2. `Window > Preferences > Server > Runtime Environments > Add`，选 **Apache Tomcat v9.0**，Tomcat 目录填 `C:\Program Files\Apache Software Foundation\Tomcat 9.0`，JRE 选 `jdk-26`（或任意 JDK 8+）。运行时名字保持默认 `Apache Tomcat v9.0`，否则 `.classpath` 里的服务器容器会标红。
+1. `File > Import > General > Existing Projects into Workspace`，选择 `<项目根目录>`，**不要**勾选 Copy（原地导入）。
+2. `Window > Preferences > Server > Runtime Environments > Add`，选 **Apache Tomcat v9.0**，Tomcat 目录填 `<Tomcat 安装目录>`，JRE 选 `jdk-26`（或任意 JDK 8+）。运行时名字保持默认 `Apache Tomcat v9.0`，否则 `.classpath` 里的服务器容器会标红。
 4. 右键项目 `Run As > Run on Server`，在弹窗里选 **Choose an existing server** → `Tomcat v9.0 Server at localhost` → `Finish`。Eclipse 按工程名部署，地址是 `http://localhost:8080/campus-lost-found/`，后台 `/campus-lost-found/admin/index`。
 
 要点：
